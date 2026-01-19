@@ -9,11 +9,13 @@ let findModuleWithExport = p => Object.values(wpRequire.c).flatMap(m => {
 
 function afterPatch(obj, key, callback) {
     const orig = obj[key];
-    obj[key] = function () {
-        const res = orig.apply(this, arguments);
-        callback(res);
-        return res;
-    };
+    if (orig) {
+        obj[key] = function () {
+            const res = orig.apply(this, arguments);
+            callback(res);
+            return res;
+        };
+    }
 }
 
 let reactJSXRuntime = findModule(e => e?.jsx && !e?.Fragment.length);
@@ -53,7 +55,7 @@ fluxDispatcher.subscribe("CONTEXT_MENU_OPEN", function (response) {
 
                         if (!items) items = res3?.props?.children;
                         
-                        if (items && targetUser) {
+                        if (items && targetUser && items?.at(-1).id !== "spoof-user") {
                             items.push(reactJSXRuntime.jsx(buttonComponent, {
                                 id: "spoof-user",
                                 label: "Spoof User",
